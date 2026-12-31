@@ -50,7 +50,7 @@ async function processFile(mdPath) {
     if (!match) continue;
     const level = match[1].length;
     if (level === 1) continue;
-    const text = match[2].replace(/\*/g, '\\*');
+    const text = escapeMarkdownLinkText(match[2]);
     const baseSlug = slugify(match[2]);
     const n = slugCounts.get(baseSlug) ?? 0;
     slugCounts.set(baseSlug, n + 1);
@@ -84,6 +84,14 @@ async function processFile(mdPath) {
     await writeFile(mdPath, updated);
     console.log(`${mdPath}: inserted TOC with ${headlines.length} entries.`);
   }
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function escapeMarkdownLinkText(text) {
+  return text.replace(/\\/g, '\\\\').replace(/\*/g, '\\*');
 }
 
 /**
